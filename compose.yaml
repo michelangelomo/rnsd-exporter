@@ -3,9 +3,13 @@ services:
     build: .
     container_name: rnsd
     restart: unless-stopped
+    # Bridge networking, so Prometheus can scrape rnsd:9123 by service name.
+    # TCP interfaces (an RNode over TCP, TCPClientInterface) work from here;
+    # AutoInterface only finds peers on the compose network. For LAN discovery
+    # use network_mode: host instead of ports, and point prometheus.yml at the
+    # host (host.docker.internal:9123 with an extra_hosts host-gateway entry).
     ports:
       - "9123:9123"
-    network_mode: host
     volumes:
       - ./config.example:/home/rnsd/.reticulum/config:ro
       - rnsd-storage:/home/rnsd/.reticulum/storage
