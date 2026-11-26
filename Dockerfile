@@ -9,14 +9,15 @@ ENV HOME=/home/rnsd \
 # named volume starts out owned by rnsd. The config file is mounted read-only
 # next to it; rnsd only writes below .reticulum/storage and .reticulum/interfaces.
 RUN addgroup -S -g 1000 rnsd && adduser -S -u 1000 rnsd -G rnsd -h /home/rnsd \
-    && mkdir -p /home/rnsd/.reticulum/storage && chown -R rnsd:rnsd /home/rnsd
+    && mkdir -p /home/rnsd/.reticulum/storage /home/rnsd/.nomadnetwork/storage/pages /home/rnsd/.nomadnetwork/storage/files \
+    && chown -R rnsd:rnsd /home/rnsd
 
 WORKDIR /app
 
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY exporter.py entrypoint.sh ./
+COPY exporter.py shared_instance_ready.py entrypoint.sh ./
 RUN chmod +x entrypoint.sh
 
 USER rnsd
