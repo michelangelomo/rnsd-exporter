@@ -7,7 +7,8 @@ services:
       - "9123:9123"
     network_mode: host
     volumes:
-      - ./config.example:/home/rnsd/.reticulum/config
+      - ./config.example:/home/rnsd/.reticulum/config:ro
+      - rnsd-storage:/home/rnsd/.reticulum/storage
 
   prometheus:
     image: prom/prometheus:latest
@@ -39,5 +40,6 @@ services:
       - grafana-data:/var/lib/grafana
 
 volumes:
+  rnsd-storage:
   prometheus-data:
   grafana-data:

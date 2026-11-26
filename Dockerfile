@@ -4,8 +4,12 @@ ENV HOME=/home/rnsd \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-RUN addgroup -S rnsd && adduser -S rnsd -G rnsd -h /home/rnsd \
-    && mkdir -p /home/rnsd/.reticulum && chown -R rnsd:rnsd /home/rnsd
+# Fixed UID/GID so a Kubernetes securityContext (runAsUser, fsGroup) can match it.
+# storage/ is created and chowned here, before the VOLUME instruction, so a fresh
+# named volume starts out owned by rnsd. The config file is mounted read-only
+# next to it; rnsd only writes below .reticulum/storage and .reticulum/interfaces.
+RUN addgroup -S -g 1000 rnsd && adduser -S -u 1000 rnsd -G rnsd -h /home/rnsd \
+    && mkdir -p /home/rnsd/.reticulum/storage && chown -R rnsd:rnsd /home/rnsd
 
 WORKDIR /app
 
@@ -16,6 +20,9 @@ COPY exporter.py entrypoint.sh ./
 RUN chmod +x entrypoint.sh
 
 USER rnsd
+
+# Transport identity, path table, known destinations and ratchets.
+VOLUME ["/home/rnsd/.reticulum/storage"]
 
 EXPOSE 9123
 
