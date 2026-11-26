@@ -12,6 +12,16 @@ spec:
     requests:
       storage: 1Gi
 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nomadnet-storage
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -40,8 +50,11 @@ spec:
           volumeMounts:
             - {name: config, mountPath: /home/rnsd/.reticulum/config, subPath: config, readOnly: true}
             - {name: storage, mountPath: /home/rnsd/.reticulum/storage}
+            - {name: nomadnet-storage, mountPath: /home/rnsd/.nomadnetwork/storage}
       volumes:
         - name: config
           configMap: {name: rnsd-config}
         - name: storage
           persistentVolumeClaim: {claimName: rnsd-storage}
+        - name: nomadnet-storage
+          persistentVolumeClaim: {claimName: nomadnet-storage}

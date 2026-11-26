@@ -13,6 +13,7 @@ services:
     volumes:
       - ./config.example:/home/rnsd/.reticulum/config:ro
       - rnsd-storage:/home/rnsd/.reticulum/storage
+      - nomadnet-storage:/home/rnsd/.nomadnetwork/storage
 
   prometheus:
     image: prom/prometheus:latest
@@ -45,5 +46,6 @@ services:
 
 volumes:
   rnsd-storage:
+  nomadnet-storage:
   prometheus-data:
   grafana-data:

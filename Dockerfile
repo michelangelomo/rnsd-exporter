@@ -24,6 +24,8 @@ USER rnsd
 
 # Transport identity, path table, known destinations and ratchets.
 VOLUME ["/home/rnsd/.reticulum/storage"]
+# NomadNet node identity, LXMF router state, pages and files.
+VOLUME ["/home/rnsd/.nomadnetwork/storage"]
 
 EXPOSE 9123
 
