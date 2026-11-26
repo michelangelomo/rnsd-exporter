@@ -147,6 +147,13 @@ rate_table_violations = Gauge("rns_rate_table_violations", "Summed rate_violatio
 rate_table_blocked    = Gauge("rns_rate_table_blocked", "Destinations currently blocked due to rate limiting")
 
 
+# Label sets written to each labelled gauge by the last complete collection,
+# and by the one in progress. Anything not written again is removed, so a
+# renamed or removed interface stops exporting its last value.
+_exported = {}
+_seen = {}
+
+
 def set_numeric(gauge, value, *labels):
     if value is None:
         return
@@ -154,10 +161,23 @@ def set_numeric(gauge, value, *labels):
         value = 1 if value else 0
     if not isinstance(value, (int, float)):
         return
-    (gauge.labels(*labels) if labels else gauge).set(value)
+    if labels:
+        gauge.labels(*labels).set(value)
+        _seen.setdefault(gauge, set()).add(labels)
+    else:
+        gauge.set(value)
+
+
+def remove_stale_series():
+    for gauge, previous in _exported.items():
+        for labels in previous - _seen.get(gauge, set()):
+            gauge.remove(*labels)
+    _exported.clear()
+    _exported.update(_seen)
 
 
 def collect():
+    _seen.clear()
     stats = r.get_interface_stats()
 
     for iface in stats.get("interfaces", []):
@@ -183,16 +203,18 @@ def collect():
         hops_by_iface.setdefault(p.get("interface", "?"), []).append(hops)
         all_hops.append(hops)
     for iface, hops in hops_by_iface.items():
-        path_table_by_iface.labels(iface).set(len(hops))
-    if all_hops:
-        path_table_hops_avg.set(sum(all_hops) / len(all_hops))
-        path_table_hops_max.set(max(all_hops))
+        set_numeric(path_table_by_iface, len(hops), iface)
+    path_table_hops_avg.set(sum(all_hops) / len(all_hops) if all_hops else 0)
+    path_table_hops_max.set(max(all_hops) if all_hops else 0)
 
     rates = r.get_rate_table()
     rate_table_entries.set(len(rates))
     rate_table_violations.set(sum(e.get("rate_violations", 0) for e in rates))
     now = time.time()
     rate_table_blocked.set(sum(1 for e in rates if e.get("blocked_until", 0) > now))
+
+    # Only prune after a complete collection: a failed RPC must not drop series.
+    remove_stale_series()
 
 
 def main():
