@@ -2,7 +2,7 @@ import logging
 import sys
 import time
 import RNS
-from prometheus_client import Gauge, start_http_server
+from prometheus_client import Counter, Gauge, start_http_server
 
 PORT = 9123
 INTERVAL = 15
@@ -146,6 +146,11 @@ rate_table_entries    = Gauge("rns_rate_table_entries", "Destinations currently 
 rate_table_violations = Gauge("rns_rate_table_violations", "Summed rate_violations across tracked destinations")
 rate_table_blocked    = Gauge("rns_rate_table_blocked", "Destinations currently blocked due to rate limiting")
 
+exporter_up           = Gauge("rns_exporter_up", "1 if the last collection from rnsd succeeded, 0 if it failed")
+exporter_last_success = Gauge("rns_exporter_last_success_timestamp_seconds",
+                              "Unix time of the last successful collection; stops advancing if collection hangs")
+exporter_errors       = Counter("rns_exporter_collection_errors", "Collections from rnsd that raised an exception")
+
 
 # Label sets written to each labelled gauge by the last complete collection,
 # and by the one in progress. Anything not written again is removed, so a
@@ -224,12 +229,16 @@ def main():
     while True:
         try:
             collect()
+            exporter_up.set(1)
+            exporter_last_success.set_to_current_time()
             if last_error is not None:
                 log.info("collection recovered")
             last_error = None
         except Exception as e:
             # Keep serving: whether rnsd itself is gone is decided by the
             # entrypoint, which watches the rnsd process and exits non-zero.
+            exporter_up.set(0)
+            exporter_errors.inc()
             error = f"{type(e).__name__}: {e}"
             if error != last_error:
                 log.exception("collection failed: %s", error)
