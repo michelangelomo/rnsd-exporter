@@ -8,7 +8,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
@@ -16,6 +16,1836 @@
   },
   "editable": true,
   "panels": [
+    {
+      "id": 1001,
+      "type": "row",
+      "title": "Salute della rete",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
+    {
+      "id": 1002,
+      "type": "stat",
+      "title": "Exporter",
+      "description": "OK se Prometheus raggiunge l'exporter e l'ultima raccolta da rnsd \u00e8 riuscita.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "GI\u00d9",
+                  "color": "red"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "NESSUN DATO",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "min(up{job=~\"rnsd(-exporter)?\"}) * min(rns_exporter_up)",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1003,
+      "type": "stat",
+      "title": "Et\u00e0 dei dati",
+      "description": "Secondi dall'ultima raccolta riuscita. Cresce se rnsd non risponde o la raccolta si blocca.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 120
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "min(time() - rns_exporter_last_success_timestamp_seconds)",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1004,
+      "type": "stat",
+      "title": "Radio online",
+      "description": "Stato attuale delle interfacce radio (RNode). GI\u00d9 mentre rnsd non \u00e8 collegato alla scheda.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "GI\u00d9",
+                  "color": "red"
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "NESSUN DATO",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "min(rns_interface_status{interface!~\"Reticulum|.*rns/.*\"})",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1005,
+      "type": "stat",
+      "title": "Disponibilit\u00e0 radio",
+      "description": "Frazione dei campioni nell'intervallo selezionato in cui la radio era online. Non conta i periodi in cui rnsd stesso era fermo.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 9,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.95
+              },
+              {
+                "color": "green",
+                "value": 0.99
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "sum(sum_over_time(rns_interface_status{interface!~\"Reticulum|.*rns/.*\"}[$__range])) / sum(count_over_time(rns_interface_status{interface!~\"Reticulum|.*rns/.*\"}[$__range]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1006,
+      "type": "stat",
+      "title": "Disconnessioni RNode",
+      "description": "Volte in cui la scheda ha chiuso la connessione TCP con rnsd nell'intervallo selezionato (dai log, via Loki). Ogni disconnessione spegne la radio finch\u00e9 rnsd non si ricollega.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 12,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "0",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({container=\"rnsd-exporter\"} |= \"was closed\" [$__range]))",
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 1007,
+      "type": "stat",
+      "title": "Uptime rnsd",
+      "description": "Da quanto gira l'istanza transport di rnsd.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 15,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 600
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "max(rns_transport_transport_uptime)",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1008,
+      "type": "stat",
+      "title": "Link attivi",
+      "description": "Link validati che attraversano o terminano in questo nodo.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 18,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "sum(max by (pod) (rns_active_link_count))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1009,
+      "type": "stat",
+      "title": "Destinazioni note",
+      "description": "Voci nella tabella dei path: destinazioni raggiungibili.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "green",
+                "value": 5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "sum(max by (pod) (rns_path_table_entries))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1010,
+      "type": "stat",
+      "title": "Airtime 1h",
+      "description": "Tempo di trasmissione nell'ultima ora. Nella sotto-banda EU 868,0\u2013868,6 MHz il limite di duty cycle \u00e8 1%; arancione da 1%, rosso da 10%.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "max(rns_interface_airtime_long{interface!~\"Reticulum|.*rns/.*\"})",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1011,
+      "type": "stat",
+      "title": "Carico canale 1h",
+      "description": "Quota di tempo in cui il canale \u00e8 stato occupato da qualunque trasmissione, nell'ultima ora.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 25
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "max(rns_interface_channel_load_long{interface!~\"Reticulum|.*rns/.*\"})",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1012,
+      "type": "stat",
+      "title": "Rumore di fondo",
+      "description": "Noise floor riportato dalla radio.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 6,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": -100
+              },
+              {
+                "color": "red",
+                "value": -90
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "max(rns_interface_noise_floor{interface!~\"Reticulum|.*rns/.*\"})",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1013,
+      "type": "stat",
+      "title": "Annunci filtrati",
+      "description": "Quota degli announce ricevuti scartati dal prefiltro di rns 1.6 nell'intervallo.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 9,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.5
+              },
+              {
+                "color": "red",
+                "value": 0.8
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(rns_interface_afrxc{interface!~\"Reticulum|.*rns/.*\"}[$__range])) / sum(increase(rns_interface_arxc{interface!~\"Reticulum|.*rns/.*\"}[$__range]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1014,
+      "type": "stat",
+      "title": "Scarti TX",
+      "description": "Pacchetti scartati in trasmissione sulle interfacce radio nell'intervallo.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 12,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(rns_interface_txdrp{interface!~\"Reticulum|.*rns/.*\"}[$__range]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1015,
+      "type": "stat",
+      "title": "Pressione code",
+      "description": "Riempimento delle code inbound del transport. Vicino a 100% i pacchetti vengono scartati.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 15,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.5
+              },
+              {
+                "color": "red",
+                "value": 0.8
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "max(rns_transport_tqpressure)",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1016,
+      "type": "stat",
+      "title": "Errori raccolta",
+      "description": "Raccolte dell'exporter fallite nell'intervallo selezionato.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 18,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(rns_exporter_collection_errors_total[$__range]))",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1017,
+      "type": "stat",
+      "title": "Memoria rnsd",
+      "description": "Memoria residente del processo rnsd.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 536870912
+              },
+              {
+                "color": "red",
+                "value": 1073741824
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "expr": "max(rns_transport_rss)",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 1018,
+      "type": "timeseries",
+      "title": "Collegamento con la RNode",
+      "description": "Eventi dai log di rnsd (via Loki). In un collegamento sano il pannello \u00e8 vuoto.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 60,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(count_over_time({container=\"rnsd-exporter\"} |= \"was closed\" [$__interval]))",
+          "legendFormat": "Connessione chiusa dalla scheda",
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "queryType": "range"
+        },
+        {
+          "expr": "sum(count_over_time({container=\"rnsd-exporter\"} |= \"detect timed out\" [$__interval]))",
+          "legendFormat": "Scheda non risponde",
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "queryType": "range"
+        },
+        {
+          "expr": "sum(count_over_time({container=\"rnsd-exporter\"} |= \"could not be established\" [$__interval]))",
+          "legendFormat": "Scheda irraggiungibile",
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "queryType": "range"
+        },
+        {
+          "expr": "sum(count_over_time({container=\"rnsd-exporter\"} |~ \"(Frequency|Bandwidth|TX power|Spreading factor|Coding rate|Radio state) mismatch\" [$__interval]))",
+          "legendFormat": "Parametri radio non confermati",
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "queryType": "range"
+        }
+      ]
+    },
+    {
+      "id": 1019,
+      "type": "timeseries",
+      "title": "Radio online",
+      "description": "1 = interfaccia radio online, 0 = offline. Le interruzioni brevi tra due campioni non sono visibili; il pannello accanto le conta dai log.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max by (interface) (rns_interface_status{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "{{interface}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 1020,
+      "type": "timeseries",
+      "title": "Qualit\u00e0 del segnale",
+      "description": "RSSI e SNR dell'ultimo pacchetto ricevuto, e noise floor. Valori dell'ultimo pacchetto, non medie: un singolo nodo lontano abbassa il valore.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "SNR.*"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "dB"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max by (interface) (rns_interface_rssi{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "RSSI {{interface}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "max by (interface) (rns_interface_noise_floor{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "Noise floor {{interface}}",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "max by (interface) (rns_interface_snr{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "SNR {{interface}}",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 1021,
+      "type": "timeseries",
+      "title": "Uso del canale",
+      "description": "Airtime del nodo e carico complessivo del canale radio.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 17
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max by (interface) (rns_interface_airtime_short{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "Airtime 15s {{interface}}",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "max by (interface) (rns_interface_airtime_long{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "Airtime 1h {{interface}}",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "max by (interface) (rns_interface_channel_load_short{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "Carico 15s {{interface}}",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "max by (interface) (rns_interface_channel_load_long{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "Carico 1h {{interface}}",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 1022,
+      "type": "timeseries",
+      "title": "Attivit\u00e0 di inoltro (al minuto)",
+      "description": "Quanto il nodo sta inoltrando sulla rete radio.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 17
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(rns_interface_arxc{interface!~\"Reticulum|.*rns/.*\"}[5m])) * 60",
+          "legendFormat": "Announce ricevuti",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(rate(rns_interface_atxc{interface!~\"Reticulum|.*rns/.*\"}[5m])) * 60",
+          "legendFormat": "Announce inviati",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(rate(rns_interface_afrxc{interface!~\"Reticulum|.*rns/.*\"}[5m])) * 60",
+          "legendFormat": "Announce filtrati",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(rate(rns_interface_prxc{interface!~\"Reticulum|.*rns/.*\"}[5m])) * 60",
+          "legendFormat": "Path request ricevute",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(rate(rns_transport_ptxpkts[5m])) * 60",
+          "legendFormat": "Path request inviate",
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 1023,
+      "type": "timeseries",
+      "title": "Raggiungibilit\u00e0",
+      "description": "Dimensione della rete vista da questo nodo.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 17
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hop medi"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(max by (pod) (rns_path_table_entries))",
+          "legendFormat": "Destinazioni note",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(max by (pod) (rns_transport_unupcount))",
+          "legendFormat": "Path mai usati",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(max by (pod) (rns_active_link_count))",
+          "legendFormat": "Link attivi",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(max by (pod) (rns_link_count))",
+          "legendFormat": "Link totali",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "max(rns_path_table_hops_avg)",
+          "legendFormat": "Hop medi",
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 1024,
+      "type": "timeseries",
+      "title": "Salute del trasporto",
+      "description": "Segnali di congestione o di trasmissione bloccata. In un nodo sano restano a zero.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 25
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pressione code"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "max(rns_transport_tqpressure)",
+          "legendFormat": "Pressione code",
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(rate(rns_interface_txdrp{interface!~\"Reticulum|.*rns/.*\"}[5m])) * 60",
+          "legendFormat": "Scarti TX/min",
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(rate(rns_transport_rxqtd[5m])) * 60",
+          "legendFormat": "Scarti code inbound/min",
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(rns_interface_held_announces{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "Announce trattenuti",
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "sum(rns_interface_announce_queue{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "Announce in coda",
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "expr": "max(rns_interface_tx_stalled{interface!~\"Reticulum|.*rns/.*\"})",
+          "legendFormat": "TX in stallo",
+          "refId": "F",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ]
+    },
+    {
+      "id": 1025,
+      "type": "logs",
+      "title": "Avvisi ed errori di rnsd",
+      "datasource": {
+        "type": "loki",
+        "uid": "${loki}"
+      },
+      "description": "Righe Warning, Error e Critical dai log di rnsd, senza l'avviso ricorrente sul propagation node.",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 8,
+        "y": 25
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "prettifyLogMessage": false
+      },
+      "targets": [
+        {
+          "expr": "{container=\"rnsd-exporter\"} |~ \"\\\\[(Warning|Error|Critical)\\\\]\" != \"propagation node\"",
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "queryType": "range"
+        }
+      ]
+    },
     {
       "id": 1,
       "type": "row",
@@ -25,7 +1855,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 0
+        "y": 33
       },
       "panels": []
     },
@@ -79,7 +1909,7 @@
         "h": 4,
         "w": 4,
         "x": 0,
-        "y": 1
+        "y": 34
       }
     },
     {
@@ -132,7 +1962,7 @@
         "h": 4,
         "w": 4,
         "x": 4,
-        "y": 1
+        "y": 34
       }
     },
     {
@@ -185,7 +2015,7 @@
         "h": 4,
         "w": 4,
         "x": 8,
-        "y": 1
+        "y": 34
       }
     },
     {
@@ -238,7 +2068,7 @@
         "h": 4,
         "w": 4,
         "x": 12,
-        "y": 1
+        "y": 34
       }
     },
     {
@@ -291,7 +2121,7 @@
         "h": 4,
         "w": 4,
         "x": 16,
-        "y": 1
+        "y": 34
       }
     },
     {
@@ -344,7 +2174,7 @@
         "h": 4,
         "w": 4,
         "x": 20,
-        "y": 1
+        "y": 34
       }
     },
     {
@@ -397,7 +2227,7 @@
         "h": 4,
         "w": 4,
         "x": 0,
-        "y": 5
+        "y": 38
       }
     },
     {
@@ -450,7 +2280,7 @@
         "h": 4,
         "w": 4,
         "x": 4,
-        "y": 5
+        "y": 38
       }
     },
     {
@@ -503,7 +2333,7 @@
         "h": 4,
         "w": 4,
         "x": 8,
-        "y": 5
+        "y": 38
       }
     },
     {
@@ -556,7 +2386,7 @@
         "h": 4,
         "w": 4,
         "x": 12,
-        "y": 5
+        "y": 38
       }
     },
     {
@@ -609,7 +2439,7 @@
         "h": 4,
         "w": 4,
         "x": 16,
-        "y": 5
+        "y": 38
       }
     },
     {
@@ -662,7 +2492,7 @@
         "h": 4,
         "w": 4,
         "x": 20,
-        "y": 5
+        "y": 38
       }
     },
     {
@@ -674,7 +2504,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 9
+        "y": 42
       },
       "panels": []
     },
@@ -732,7 +2562,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 10
+        "y": 43
       }
     },
     {
@@ -789,7 +2619,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 10
+        "y": 43
       }
     },
     {
@@ -846,7 +2676,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 10
+        "y": 43
       }
     },
     {
@@ -858,7 +2688,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 18
+        "y": 51
       },
       "panels": []
     },
@@ -916,7 +2746,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 19
+        "y": 52
       }
     },
     {
@@ -973,7 +2803,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 19
+        "y": 52
       }
     },
     {
@@ -1030,7 +2860,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 19
+        "y": 52
       }
     },
     {
@@ -1087,7 +2917,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 27
+        "y": 60
       }
     },
     {
@@ -1144,7 +2974,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 27
+        "y": 60
       }
     },
     {
@@ -1201,7 +3031,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 27
+        "y": 60
       }
     },
     {
@@ -1213,7 +3043,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 68
       },
       "panels": []
     },
@@ -1298,7 +3128,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 36
+        "y": 69
       }
     },
     {
@@ -1382,7 +3212,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 36
+        "y": 69
       }
     },
     {
@@ -1468,7 +3298,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 36
+        "y": 69
       }
     },
     {
@@ -1480,7 +3310,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 44
+        "y": 77
       },
       "panels": []
     },
@@ -1555,7 +3385,7 @@
         "h": 6,
         "w": 6,
         "x": 0,
-        "y": 45
+        "y": 78
       }
     },
     {
@@ -1609,7 +3439,7 @@
         "h": 6,
         "w": 4,
         "x": 6,
-        "y": 45
+        "y": 78
       }
     },
     {
@@ -1663,7 +3493,7 @@
         "h": 6,
         "w": 4,
         "x": 10,
-        "y": 45
+        "y": 78
       }
     },
     {
@@ -1717,7 +3547,7 @@
         "h": 6,
         "w": 5,
         "x": 14,
-        "y": 45
+        "y": 78
       }
     },
     {
@@ -1771,7 +3601,7 @@
         "h": 6,
         "w": 5,
         "x": 19,
-        "y": 45
+        "y": 78
       }
     },
     {
@@ -1828,7 +3658,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 51
+        "y": 84
       }
     },
     {
@@ -1885,7 +3715,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 51
+        "y": 84
       }
     },
     {
@@ -1897,7 +3727,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 59
+        "y": 92
       },
       "panels": []
     },
@@ -1955,7 +3785,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 60
+        "y": 93
       }
     },
     {
@@ -2012,7 +3842,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 60
+        "y": 93
       }
     },
     {
@@ -2069,7 +3899,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 60
+        "y": 93
       }
     },
     {
@@ -2126,7 +3956,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 68
+        "y": 101
       }
     },
     {
@@ -2183,7 +4013,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 68
+        "y": 101
       }
     },
     {
@@ -2249,7 +4079,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 68
+        "y": 101
       }
     },
     {
@@ -2261,7 +4091,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 76
+        "y": 109
       },
       "panels": []
     },
@@ -2319,7 +4149,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 77
+        "y": 110
       }
     },
     {
@@ -2376,7 +4206,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 77
+        "y": 110
       }
     },
     {
@@ -2433,7 +4263,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 77
+        "y": 110
       }
     },
     {
@@ -2490,7 +4320,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 85
+        "y": 118
       }
     },
     {
@@ -2556,7 +4386,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 85
+        "y": 118
       }
     },
     {
@@ -2622,7 +4452,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 85
+        "y": 118
       }
     },
     {
@@ -2634,7 +4464,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 93
+        "y": 126
       },
       "panels": []
     },
@@ -2710,7 +4540,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 94
+        "y": 127
       }
     },
     {
@@ -2776,7 +4606,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 94
+        "y": 127
       }
     },
     {
@@ -2842,7 +4672,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 94
+        "y": 127
       }
     },
     {
@@ -2854,7 +4684,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 102
+        "y": 135
       },
       "panels": []
     },
@@ -2912,7 +4742,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 103
+        "y": 136
       }
     },
     {
@@ -2969,7 +4799,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 103
+        "y": 136
       }
     },
     {
@@ -3026,7 +4856,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 103
+        "y": 136
       }
     },
     {
@@ -3074,7 +4904,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 111
+        "y": 144
       }
     },
     {
@@ -3131,7 +4961,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 111
+        "y": 144
       }
     },
     {
@@ -3179,7 +5009,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 111
+        "y": 144
       }
     },
     {
@@ -3191,7 +5021,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 119
+        "y": 152
       },
       "panels": []
     },
@@ -3240,7 +5070,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 120
+        "y": 153
       }
     },
     {
@@ -3297,7 +5127,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 120
+        "y": 153
       }
     },
     {
@@ -3363,12 +5193,24 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 120
+        "y": 153
       }
     }
   ],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "loki",
+        "label": "Log",
+        "type": "datasource",
+        "query": "loki",
+        "hide": 0,
+        "refresh": 1,
+        "current": {},
+        "options": [],
+        "regex": ""
+      }
+    ]
   },
   "annotations": {
     "list": []
