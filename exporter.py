@@ -122,6 +122,12 @@ TRANSPORT_FIELDS = {
     "rss": "Resident memory size of the rnsd process, bytes (requires psutil)",
 }
 
+# Metric suffixes that differ from the stats key rnsd returns. The metric names
+# are used by the dashboards, so they stay as they are.
+INTERFACE_STATS_KEYS = {
+    "tx_stalled": "txstalled",
+}
+
 interface_gauges = {
     field: Gauge(f"rns_interface_{field}", f"{help_text} (per interface)", ["interface"])
     for field, help_text in INTERFACE_FIELDS.items()
@@ -188,7 +194,7 @@ def collect():
     for iface in stats.get("interfaces", []):
         name = iface.get("short_name") or iface.get("name", "?")
         for field, gauge in interface_gauges.items():
-            set_numeric(gauge, iface.get(field), name)
+            set_numeric(gauge, iface.get(INTERFACE_STATS_KEYS.get(field, field)), name)
 
     for field, gauge in transport_gauges.items():
         set_numeric(gauge, stats.get(field))
