@@ -80,6 +80,20 @@ INTERFACE_FIELDS = {
     "cpu_load": "Reported CPU load, for interfaces that expose it",
     "mem_load": "Reported memory load, for interfaces that expose it",
     "battery_percent": "Reported battery percentage, for interfaces that expose it",
+    # Added in rns 1.6.
+    "frxb": "Filtered bytes received",
+    "ftxb": "Filtered bytes transmitted",
+    "frxs": "Current filtered receive speed, bits/s",
+    "ftxs": "Current filtered transmit speed, bits/s",
+    "afrxc": "Received announces dropped by the announce filter",
+    "rssi": "RSSI of the last received packet, dBm, for radio interfaces",
+    "snr": "SNR of the last received packet, dB, for radio interfaces",
+    "signal_quality": "Signal quality of the last received packet, percent, for radio interfaces",
+    "frequency": "Radio frequency, Hz, for radio interfaces",
+    "bandwidth": "Radio bandwidth, Hz, for radio interfaces",
+    "txpower": "Radio transmit power, dBm, for radio interfaces",
+    "sf": "LoRa spreading factor, for radio interfaces",
+    "cr": "LoRa coding rate, for radio interfaces",
 }
 
 # Transport-wide numeric fields returned alongside "interfaces" by get_interface_stats(),
@@ -120,6 +134,23 @@ TRANSPORT_FIELDS = {
     "ilqpressure": "Inbound interface link queue pressure ratio",
     "transport_uptime": "Seconds since Transport started, if transport is enabled",
     "rss": "Resident memory size of the rnsd process, bytes (requires psutil)",
+    # Added in rns 1.6.
+    "lrxb": "Total link traffic bytes received",
+    "ltxb": "Total link traffic bytes transmitted",
+    "lrxs": "Current link traffic receive speed, bits/s",
+    "ltxs": "Current link traffic transmit speed, bits/s",
+    "frxb": "Total filtered bytes received",
+    "ftxb": "Total filtered bytes transmitted",
+    "frxs": "Current filtered receive speed, bits/s",
+    "ftxs": "Current filtered transmit speed, bits/s",
+    "rxpkts": "Total packets received",
+    "txpkts": "Total packets transmitted",
+    "arxpkts": "Total announces received",
+    "atxpkts": "Total announces transmitted",
+    "prxpkts": "Total path requests received",
+    "ptxpkts": "Total path requests transmitted",
+    "tpcount": "Paths in the path table",
+    "unupcount": "Paths in the path table that have not been used",
 }
 
 # Metric suffixes that differ from the stats key rnsd returns. The metric names
@@ -190,6 +221,10 @@ def remove_stale_series():
 def collect():
     _seen.clear()
     stats = r.get_interface_stats()
+    if stats is None:
+        # Since rns 1.6 the RPC helpers log and return None/[]/0 on failure
+        # instead of raising; without stats the collection is not usable.
+        raise RuntimeError("rnsd returned no interface stats (shared-instance RPC failed, see the RNS error above)")
 
     for iface in stats.get("interfaces", []):
         name = iface.get("short_name") or iface.get("name", "?")
