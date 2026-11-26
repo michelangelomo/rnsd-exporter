@@ -1,0 +1,47 @@
+# Minimal example: one rnsd pod that owns a single-host radio (an RNode over
+# TCP), with persistent storage and room for a clean shutdown.
+# Create the config first:
+#   kubectl create configmap rnsd-config --from-file=config=./config
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rnsd-storage
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rnsd
+spec:
+  replicas: 1                # the radio serves one host at a time
+  strategy:
+    type: Recreate           # a rolling update would start a second host while the first still owns the radio
+  selector:
+    matchLabels: {app: rnsd}
+  template:
+    metadata:
+      labels: {app: rnsd}
+    spec:
+      terminationGracePeriodSeconds: 60   # time for rnsd to detach the radio and save its state
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000                     # makes the PersistentVolume writable by rnsd
+      containers:
+        - name: rnsd
+          image: ghcr.io/example/rnsd-exporter:latest   # replace with your image
+          ports:
+            - {name: metrics, containerPort: 9123}
+          volumeMounts:
+            - {name: config, mountPath: /home/rnsd/.reticulum/config, subPath: config, readOnly: true}
+            - {name: storage, mountPath: /home/rnsd/.reticulum/storage}
+      volumes:
+        - name: config
+          configMap: {name: rnsd-config}
+        - name: storage
+          persistentVolumeClaim: {claimName: rnsd-storage}
