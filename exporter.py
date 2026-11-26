@@ -1,9 +1,25 @@
+import logging
+import sys
 import time
 import RNS
 from prometheus_client import Gauge, start_http_server
 
-# Same config dir as rnsd, and insist on joining it rather than starting our own.
-r = RNS.Reticulum(configdir=None, require_shared_instance=True, loglevel=RNS.LOG_ERROR)
+PORT = 9123
+INTERVAL = 15
+
+logging.basicConfig(stream=sys.stderr, level=logging.INFO,
+                    format="[%(asctime)s] [exporter] %(levelname)s: %(message)s",
+                    datefmt="%Y-%m-%d %H:%M:%S")
+log = logging.getLogger("rnsd-exporter")
+
+# Same config dir as rnsd, and insist on joining it rather than starting our own:
+# with require_shared_instance the constructor raises before bringing up any
+# configured interface, so the exporter never opens the radio itself.
+try:
+    r = RNS.Reticulum(configdir=None, require_shared_instance=True, loglevel=RNS.LOG_ERROR)
+except Exception as e:
+    log.error("could not join the rnsd shared instance: %s: %s", type(e).__name__, e)
+    sys.exit(2)
 
 # Per-interface numeric/boolean fields returned by RNS.Reticulum.get_interface_stats(),
 # named after the real keys used in RNS/Reticulum.py.
@@ -179,7 +195,27 @@ def collect():
     rate_table_blocked.set(sum(1 for e in rates if e.get("blocked_until", 0) > now))
 
 
-start_http_server(9123)
-while True:
-    collect()
-    time.sleep(15)
+def main():
+    start_http_server(PORT)
+    log.info("serving metrics on :%d", PORT)
+    last_error = None
+    while True:
+        try:
+            collect()
+            if last_error is not None:
+                log.info("collection recovered")
+            last_error = None
+        except Exception as e:
+            # Keep serving: whether rnsd itself is gone is decided by the
+            # entrypoint, which watches the rnsd process and exits non-zero.
+            error = f"{type(e).__name__}: {e}"
+            if error != last_error:
+                log.exception("collection failed: %s", error)
+            else:
+                log.error("collection failed again: %s", error)
+            last_error = error
+        time.sleep(INTERVAL)
+
+
+if __name__ == "__main__":
+    main()
